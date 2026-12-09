@@ -1,0 +1,128 @@
+package ar.edu.undec.pendingtasks.core.dominio;
+
+import ar.edu.undec.pendingtasks.core.excepcion.CursoInvalidoException;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+public class Curso {
+
+    private static final Pattern PATRON_CODIGO = Pattern.compile("^CUR-\\d{3}$");
+
+    private final UUID id;
+    private final String codigo;
+    private final String titulo;
+    private final Integer cupoMaximo;
+    private final LocalDate fechaInicio;
+    private EstadoCurso estado;
+    private final BigDecimal arancel;
+
+    private Curso(
+            UUID id,
+            String codigo,
+            String titulo,
+            Integer cupoMaximo,
+            LocalDate fechaInicio,
+            EstadoCurso estado,
+            BigDecimal arancel
+    ) {
+        this.id = id;
+        this.codigo = codigo;
+        this.titulo = titulo;
+        this.cupoMaximo = cupoMaximo;
+        this.fechaInicio = fechaInicio;
+        this.estado = estado;
+        this.arancel = arancel;
+    }
+
+    public static Curso factory(
+            String codigo,
+            String titulo,
+            Integer cupoMaximo,
+            LocalDate fechaInicio,
+            BigDecimal arancel,
+            EstadoCurso estado
+    ) {
+        String codigoValidado = validarCodigo(codigo);
+        String tituloValidado = validarTitulo(titulo);
+        Integer cupoValidado = validarCupoMaximo(cupoMaximo);
+        LocalDate fechaValidada = validarFechaInicio(fechaInicio);
+        BigDecimal arancelValidado = validarArancel(arancel);
+        EstadoCurso estadoInicial = estado != null ? estado : EstadoCurso.PUBLICADO;
+
+        return new Curso(
+                UUID.randomUUID(),
+                codigoValidado,
+                tituloValidado,
+                cupoValidado,
+                fechaValidada,
+                estadoInicial,
+                arancelValidado
+        );
+    }
+
+    private static String validarCodigo(String codigo) {
+        if (codigo == null || !PATRON_CODIGO.matcher(codigo).matches()) {
+            throw new CursoInvalidoException("El código del curso debe respetar el formato CUR-001");
+        }
+        return codigo;
+    }
+
+    private static String validarTitulo(String titulo) {
+        if (titulo == null || titulo.isBlank()) {
+            throw new CursoInvalidoException("El título del curso es obligatorio");
+        }
+        return titulo.trim();
+    }
+
+    private static Integer validarCupoMaximo(Integer cupoMaximo) {
+        if (cupoMaximo == null || cupoMaximo <= 0) {
+            throw new CursoInvalidoException("El cupo máximo del curso debe ser mayor a cero");
+        }
+        return cupoMaximo;
+    }
+
+    private static LocalDate validarFechaInicio(LocalDate fechaInicio) {
+        if (fechaInicio == null) {
+            throw new CursoInvalidoException("La fecha de inicio del curso es obligatoria");
+        }
+        return fechaInicio;
+    }
+
+    private static BigDecimal validarArancel(BigDecimal arancel) {
+        if (arancel == null || arancel.compareTo(BigDecimal.ZERO) < 0) {
+            throw new CursoInvalidoException("El arancel del curso debe ser mayor o igual a cero");
+        }
+        return arancel;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public Integer getCupoMaximo() {
+        return cupoMaximo;
+    }
+
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public EstadoCurso getEstado() {
+        return estado;
+    }
+
+    public BigDecimal getArancel() {
+        return arancel;
+    }
+}
