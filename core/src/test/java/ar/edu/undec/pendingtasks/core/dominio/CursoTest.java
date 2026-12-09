@@ -1,0 +1,185 @@
+package ar.edu.undec.pendingtasks.core.dominio;
+
+import ar.edu.undec.pendingtasks.core.excepcion.CursoInvalidoException;
+import ar.edu.undec.pendingtasks.core.excepcion.DominioException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class CursoTest {
+
+    private static final String CODIGO_VALIDO = "CUR-001";
+    private static final String TITULO_VALIDO = "Programación Avanzada I";
+    private static final Integer CUPO_VALIDO = 30;
+    private static final LocalDate FECHA_INICIO_VALIDA = LocalDate.of(2026, 3, 15);
+    private static final BigDecimal ARANCEL_VALIDO = new BigDecimal("15000.00");
+
+    @Test
+    void debeCrearCursoValidoConEstadoExplicito() {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                "  Programación Avanzada I  ",
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                EstadoCurso.EN_CURSO
+        );
+
+        assertNotNull(curso.getId());
+        assertEquals(CODIGO_VALIDO, curso.getCodigo());
+        assertEquals(TITULO_VALIDO, curso.getTitulo());
+        assertEquals(CUPO_VALIDO, curso.getCupoMaximo());
+        assertEquals(FECHA_INICIO_VALIDA, curso.getFechaInicio());
+        assertEquals(ARANCEL_VALIDO, curso.getArancel());
+        assertEquals(EstadoCurso.EN_CURSO, curso.getEstado());
+    }
+
+    @Test
+    void debeAsignarEstadoPublicadoPorDefectoCuandoEstadoEsNulo() {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                null
+        );
+
+        assertEquals(EstadoCurso.PUBLICADO, curso.getEstado());
+    }
+
+    @Test
+    void debePermitirCrearCursoGratuitoConArancelCero() {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                BigDecimal.ZERO,
+                EstadoCurso.PUBLICADO
+        );
+
+        assertEquals(BigDecimal.ZERO, curso.getArancel());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "CUR-01", "CUR-1000", "CUR001", "ABC-001", "cur-001", "CUR-00A"})
+    void debeRechazarCodigoConFormatoInvalido(String codigoInvalido) {
+        CursoInvalidoException excepcion = assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        codigoInvalido,
+                        TITULO_VALIDO,
+                        CUPO_VALIDO,
+                        FECHA_INICIO_VALIDA,
+                        ARANCEL_VALIDO,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+
+        assertInstanceOf(DominioException.class, excepcion);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "\t\n"})
+    void debeRechazarTituloNuloOVacio(String tituloInvalido) {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        CODIGO_VALIDO,
+                        tituloInvalido,
+                        CUPO_VALIDO,
+                        FECHA_INICIO_VALIDA,
+                        ARANCEL_VALIDO,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, -50})
+    void debeRechazarCupoMaximoMenorOIgualACero(int cupoInvalido) {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        cupoInvalido,
+                        FECHA_INICIO_VALIDA,
+                        ARANCEL_VALIDO,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @Test
+    void debeRechazarCupoMaximoNulo() {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        null,
+                        FECHA_INICIO_VALIDA,
+                        ARANCEL_VALIDO,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @Test
+    void debeRechazarFechaInicioNula() {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        CUPO_VALIDO,
+                        null,
+                        ARANCEL_VALIDO,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @Test
+    void debeRechazarArancelNulo() {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        CUPO_VALIDO,
+                        FECHA_INICIO_VALIDA,
+                        null,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @Test
+    void debeRechazarArancelNegativo() {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.factory(
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        CUPO_VALIDO,
+                        FECHA_INICIO_VALIDA,
+                        new BigDecimal("-0.01"),
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+}
