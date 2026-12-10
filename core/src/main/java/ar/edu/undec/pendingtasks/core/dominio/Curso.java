@@ -45,22 +45,58 @@ public class Curso {
             BigDecimal arancel,
             EstadoCurso estado
     ) {
+        EstadoCurso estadoInicial = estado != null ? estado : EstadoCurso.PUBLICADO;
+        return reconstituir(
+                UUID.randomUUID(),
+                codigo,
+                titulo,
+                cupoMaximo,
+                fechaInicio,
+                arancel,
+                estadoInicial
+        );
+    }
+
+    public static Curso reconstituir(
+            UUID id,
+            String codigo,
+            String titulo,
+            Integer cupoMaximo,
+            LocalDate fechaInicio,
+            BigDecimal arancel,
+            EstadoCurso estado
+    ) {
+        UUID idValidado = validarId(id);
         String codigoValidado = validarCodigo(codigo);
         String tituloValidado = validarTitulo(titulo);
         Integer cupoValidado = validarCupoMaximo(cupoMaximo);
         LocalDate fechaValidada = validarFechaInicio(fechaInicio);
         BigDecimal arancelValidado = validarArancel(arancel);
-        EstadoCurso estadoInicial = estado != null ? estado : EstadoCurso.PUBLICADO;
+        EstadoCurso estadoValidado = validarEstado(estado);
 
         return new Curso(
-                UUID.randomUUID(),
+                idValidado,
                 codigoValidado,
                 tituloValidado,
                 cupoValidado,
                 fechaValidada,
-                estadoInicial,
+                estadoValidado,
                 arancelValidado
         );
+    }
+
+    private static UUID validarId(UUID id) {
+        if (id == null) {
+            throw new CursoInvalidoException("El identificador del curso es obligatorio");
+        }
+        return id;
+    }
+
+    private static EstadoCurso validarEstado(EstadoCurso estado) {
+        if (estado == null) {
+            throw new CursoInvalidoException("El estado del curso es obligatorio");
+        }
+        return estado;
     }
 
     private static String validarCodigo(String codigo) {

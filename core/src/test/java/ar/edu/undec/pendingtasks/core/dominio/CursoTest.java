@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -179,6 +180,61 @@ class CursoTest {
                         FECHA_INICIO_VALIDA,
                         new BigDecimal("-0.01"),
                         EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @Test
+    void debeReconstituirCursoPreservandoSuIdentificadorYAtributos() {
+        UUID idExistente = UUID.randomUUID();
+
+        Curso curso = Curso.reconstituir(
+                idExistente,
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                EstadoCurso.FINALIZADO
+        );
+
+        assertEquals(idExistente, curso.getId());
+        assertEquals(CODIGO_VALIDO, curso.getCodigo());
+        assertEquals(TITULO_VALIDO, curso.getTitulo());
+        assertEquals(CUPO_VALIDO, curso.getCupoMaximo());
+        assertEquals(FECHA_INICIO_VALIDA, curso.getFechaInicio());
+        assertEquals(ARANCEL_VALIDO, curso.getArancel());
+        assertEquals(EstadoCurso.FINALIZADO, curso.getEstado());
+    }
+
+    @Test
+    void debeRechazarReconstitucionConIdNulo() {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.reconstituir(
+                        null,
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        CUPO_VALIDO,
+                        FECHA_INICIO_VALIDA,
+                        ARANCEL_VALIDO,
+                        EstadoCurso.PUBLICADO
+                )
+        );
+    }
+
+    @Test
+    void debeRechazarReconstitucionConEstadoNulo() {
+        assertThrows(
+                CursoInvalidoException.class,
+                () -> Curso.reconstituir(
+                        UUID.randomUUID(),
+                        CODIGO_VALIDO,
+                        TITULO_VALIDO,
+                        CUPO_VALIDO,
+                        FECHA_INICIO_VALIDA,
+                        ARANCEL_VALIDO,
+                        null
                 )
         );
     }
