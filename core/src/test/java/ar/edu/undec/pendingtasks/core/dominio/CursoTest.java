@@ -4,6 +4,7 @@ import ar.edu.undec.pendingtasks.core.excepcion.CursoInvalidoException;
 import ar.edu.undec.pendingtasks.core.excepcion.DominioException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -12,9 +13,11 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CursoTest {
 
@@ -237,5 +240,35 @@ class CursoTest {
                         null
                 )
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoCurso.class, names = {"PUBLICADO", "EN_CURSO"})
+    void debeAdmitirInscripcionesCuandoElCursoEstaPublicadoOEnCurso(EstadoCurso estadoHabilitado) {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                estadoHabilitado
+        );
+
+        assertTrue(curso.admiteInscripciones());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoCurso.class, names = {"BORRADOR", "FINALIZADO", "CANCELADO"})
+    void noDebeAdmitirInscripcionesCuandoElCursoEstaEnBorradorFinalizadoOCancelado(EstadoCurso estadoNoHabilitado) {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                estadoNoHabilitado
+        );
+
+        assertFalse(curso.admiteInscripciones());
     }
 }
