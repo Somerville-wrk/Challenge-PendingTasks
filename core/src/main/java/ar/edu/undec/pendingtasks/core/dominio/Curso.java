@@ -134,6 +134,10 @@ public class Curso {
         return arancel;
     }
 
+    public boolean admiteInscripciones() {
+        return this.estado == EstadoCurso.PUBLICADO || this.estado == EstadoCurso.EN_CURSO;
+    }
+
     public UUID getId() {
         return id;
     }
