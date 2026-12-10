@@ -7,6 +7,9 @@ import ar.edu.undec.pendingtasks.core.dominio.Curso;
 import ar.edu.undec.pendingtasks.core.puerto.salida.CursoRepositorioPort;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Repository
 public class CursoRepositorioAdapter implements CursoRepositorioPort {
 
@@ -24,6 +27,12 @@ public class CursoRepositorioAdapter implements CursoRepositorioPort {
     @Override
     public boolean existePorCodigo(String codigo) {
         return cursoJpaRepository.existsByCodigo(codigo);
+    }
+
+    @Override
+    public Optional<Curso> buscarPorId(UUID id) {
+        return cursoJpaRepository.findById(id)
+                .map(cursoDataMapper::aDominio);
     }
 
     @Override
