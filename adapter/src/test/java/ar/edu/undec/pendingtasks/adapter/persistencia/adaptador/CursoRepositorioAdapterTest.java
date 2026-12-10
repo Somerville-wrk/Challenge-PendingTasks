@@ -16,6 +16,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -112,5 +114,35 @@ class CursoRepositorioAdapterTest {
             cursoRepositorioAdapter.guardar(duplicado);
             cursoJpaRepository.flush();
         });
+    }
+
+    @Test
+    void debeBuscarCursoPorIdCuandoExisteEnBaseDeDatos() {
+        Curso curso = Curso.factory(
+                "CUR-004",
+                "Sistemas Distribuidos",
+                30,
+                LocalDate.of(2026, 8, 1),
+                new BigDecimal("20000.00"),
+                EstadoCurso.PUBLICADO
+        );
+        cursoRepositorioAdapter.guardar(curso);
+        entityManager.flush();
+        entityManager.clear();
+
+        Optional<Curso> encontrado = cursoRepositorioAdapter.buscarPorId(curso.getId());
+
+        assertTrue(encontrado.isPresent());
+        assertEquals(curso.getId(), encontrado.get().getId());
+        assertEquals("CUR-004", encontrado.get().getCodigo());
+        assertEquals("Sistemas Distribuidos", encontrado.get().getTitulo());
+        assertEquals(EstadoCurso.PUBLICADO, encontrado.get().getEstado());
+    }
+
+    @Test
+    void debeRetornarVacioCuandoElCursoNoExistePorId() {
+        Optional<Curso> resultado = cursoRepositorioAdapter.buscarPorId(UUID.randomUUID());
+
+        assertTrue(resultado.isEmpty());
     }
 }
