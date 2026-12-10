@@ -30,9 +30,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = CursoController.class)
+@WebMvcTest(controllers = CrearCursoController.class)
 @Import({CursoServiceMapper.class, GlobalExceptionHandler.class})
-class CursoControllerTest {
+class CrearCursoControllerTest {
 
     @Autowired
     private MockMvc mockMvc;

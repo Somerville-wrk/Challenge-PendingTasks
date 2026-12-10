@@ -17,12 +17,12 @@ import java.net.URI;
 
 @RestController
 @RequestMapping("/api/cursos")
-public class CursoController {
+public class CrearCursoController {
 
     private final CrearCursoInput crearCursoInput;
     private final CursoServiceMapper cursoServiceMapper;
 
-    public CursoController(
+    public CrearCursoController(
             CrearCursoInput crearCursoInput,
             CursoServiceMapper cursoServiceMapper
     ) {
