@@ -1,6 +1,8 @@
 package ar.edu.undec.pendingtasks.core.dominio;
 
 import ar.edu.undec.pendingtasks.core.excepcion.CursoInvalidoException;
+import ar.edu.undec.pendingtasks.core.excepcion.CursoNoCerrableException;
+import ar.edu.undec.pendingtasks.core.excepcion.CursoYaFinalizadoException;
 import ar.edu.undec.pendingtasks.core.excepcion.DominioException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -270,5 +273,106 @@ class CursoTest {
         );
 
         assertFalse(curso.admiteInscripciones());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoCurso.class, names = {"PUBLICADO", "EN_CURSO"})
+    void debePermitirValidarCierreActaCuandoElCursoEstaPublicadoOEnCurso(EstadoCurso estadoHabilitado) {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                estadoHabilitado
+        );
+
+        assertDoesNotThrow(curso::validarParaCierreActa);
+    }
+
+    @Test
+    void debeRechazarValidacionDeCierreActaConCursoYaFinalizadoExceptionCuandoYaEstaFinalizado() {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                EstadoCurso.FINALIZADO
+        );
+
+        CursoYaFinalizadoException excepcion = assertThrows(
+                CursoYaFinalizadoException.class,
+                curso::validarParaCierreActa
+        );
+
+        assertInstanceOf(DominioException.class, excepcion);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoCurso.class, names = {"BORRADOR", "CANCELADO"})
+    void debeRechazarValidacionDeCierreActaConCursoNoCerrableExceptionEnBorradorOCancelado(EstadoCurso estadoInvalido) {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                estadoInvalido
+        );
+
+        CursoNoCerrableException excepcion = assertThrows(
+                CursoNoCerrableException.class,
+                curso::validarParaCierreActa
+        );
+
+        assertInstanceOf(DominioException.class, excepcion);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoCurso.class, names = {"PUBLICADO", "EN_CURSO"})
+    void debeFinalizarCursoCuandoEstaPublicadoOEnCurso(EstadoCurso estadoInicial) {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                estadoInicial
+        );
+
+        curso.finalizar();
+
+        assertEquals(EstadoCurso.FINALIZADO, curso.getEstado());
+    }
+
+    @Test
+    void debeRechazarFinalizarCuandoElCursoYaEstaFinalizado() {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                EstadoCurso.FINALIZADO
+        );
+
+        assertThrows(CursoYaFinalizadoException.class, curso::finalizar);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoCurso.class, names = {"BORRADOR", "CANCELADO"})
+    void debeRechazarFinalizarCuandoElCursoEstaEnBorradorOCancelado(EstadoCurso estadoInvalido) {
+        Curso curso = Curso.factory(
+                CODIGO_VALIDO,
+                TITULO_VALIDO,
+                CUPO_VALIDO,
+                FECHA_INICIO_VALIDA,
+                ARANCEL_VALIDO,
+                estadoInvalido
+        );
+
+        assertThrows(CursoNoCerrableException.class, curso::finalizar);
+        assertEquals(estadoInvalido, curso.getEstado());
     }
 }
