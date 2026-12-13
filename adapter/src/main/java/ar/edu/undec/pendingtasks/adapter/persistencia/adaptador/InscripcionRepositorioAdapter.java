@@ -11,6 +11,7 @@ import ar.edu.undec.pendingtasks.core.puerto.salida.InscripcionRepositorioPort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -47,6 +48,15 @@ public class InscripcionRepositorioAdapter implements InscripcionRepositorioPort
                 cursoId,
                 EstadoInscripcion.CANCELADA
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Inscripcion> buscarConfirmadasPorCurso(UUID cursoId) {
+        return inscripcionJpaRepository.buscarPorCursoIdYEstado(cursoId, EstadoInscripcion.CONFIRMADA)
+                .stream()
+                .map(inscripcionDataMapper::aDominio)
+                .toList();
     }
 
     @Override
