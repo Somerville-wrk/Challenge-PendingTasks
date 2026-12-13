@@ -1,6 +1,8 @@
 package ar.edu.undec.pendingtasks.core.dominio;
 
 import ar.edu.undec.pendingtasks.core.excepcion.CursoInvalidoException;
+import ar.edu.undec.pendingtasks.core.excepcion.CursoNoCerrableException;
+import ar.edu.undec.pendingtasks.core.excepcion.CursoYaFinalizadoException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -136,6 +138,20 @@ public class Curso {
 
     public boolean admiteInscripciones() {
         return this.estado == EstadoCurso.PUBLICADO || this.estado == EstadoCurso.EN_CURSO;
+    }
+
+    public void validarParaCierreActa() {
+        if (this.estado == EstadoCurso.FINALIZADO) {
+            throw new CursoYaFinalizadoException(this.id);
+        }
+        if (this.estado != EstadoCurso.PUBLICADO && this.estado != EstadoCurso.EN_CURSO) {
+            throw new CursoNoCerrableException(this.id, this.estado);
+        }
+    }
+
+    public void finalizar() {
+        validarParaCierreActa();
+        this.estado = EstadoCurso.FINALIZADO;
     }
 
     public UUID getId() {
