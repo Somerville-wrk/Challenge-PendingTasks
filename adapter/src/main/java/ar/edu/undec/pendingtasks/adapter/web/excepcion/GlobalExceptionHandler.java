@@ -1,13 +1,19 @@
 package ar.edu.undec.pendingtasks.adapter.web.excepcion;
 
 import ar.edu.undec.pendingtasks.adapter.web.dto.ErrorResponse;
+import ar.edu.undec.pendingtasks.core.excepcion.CierreActaYaEnProcesoException;
 import ar.edu.undec.pendingtasks.core.excepcion.CupoAgotadoException;
 import ar.edu.undec.pendingtasks.core.excepcion.CursoDuplicadoException;
 import ar.edu.undec.pendingtasks.core.excepcion.CursoInvalidoException;
+import ar.edu.undec.pendingtasks.core.excepcion.CursoNoCerrableException;
 import ar.edu.undec.pendingtasks.core.excepcion.CursoNoEncontradoException;
 import ar.edu.undec.pendingtasks.core.excepcion.CursoNoInscribibleException;
+import ar.edu.undec.pendingtasks.core.excepcion.CursoYaFinalizadoException;
 import ar.edu.undec.pendingtasks.core.excepcion.InscripcionDuplicadaException;
 import ar.edu.undec.pendingtasks.core.excepcion.InscripcionInvalidaException;
+import ar.edu.undec.pendingtasks.core.excepcion.TareaInvalidaException;
+import ar.edu.undec.pendingtasks.core.excepcion.TareaNoEncontradaException;
+import ar.edu.undec.pendingtasks.core.excepcion.TransicionTareaInvalidaException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -61,6 +67,35 @@ public class GlobalExceptionHandler {
             CupoAgotadoException.class
     })
     public ResponseEntity<ErrorResponse> manejarConflictosDeInscripcion(
+            RuntimeException excepcion,
+            HttpServletRequest request
+    ) {
+        return construirRespuesta(HttpStatus.CONFLICT, excepcion.getMessage(), request);
+    }
+
+    @ExceptionHandler(TareaInvalidaException.class)
+    public ResponseEntity<ErrorResponse> manejarTareaInvalida(
+            TareaInvalidaException excepcion,
+            HttpServletRequest request
+    ) {
+        return construirRespuesta(HttpStatus.BAD_REQUEST, excepcion.getMessage(), request);
+    }
+
+    @ExceptionHandler(TareaNoEncontradaException.class)
+    public ResponseEntity<ErrorResponse> manejarTareaNoEncontrada(
+            TareaNoEncontradaException excepcion,
+            HttpServletRequest request
+    ) {
+        return construirRespuesta(HttpStatus.NOT_FOUND, excepcion.getMessage(), request);
+    }
+
+    @ExceptionHandler({
+            CursoYaFinalizadoException.class,
+            CursoNoCerrableException.class,
+            CierreActaYaEnProcesoException.class,
+            TransicionTareaInvalidaException.class
+    })
+    public ResponseEntity<ErrorResponse> manejarConflictosDeTarea(
             RuntimeException excepcion,
             HttpServletRequest request
     ) {
