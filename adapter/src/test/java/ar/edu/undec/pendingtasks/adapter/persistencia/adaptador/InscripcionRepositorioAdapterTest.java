@@ -19,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -155,5 +156,60 @@ class InscripcionRepositorioAdapterTest {
         entityManager.flush();
 
         assertEquals(2L, inscripcionRepositorioAdapter.contarActivasPorCurso(curso.getId()));
+    }
+
+    @Test
+    void debeBuscarSoloInscripcionesConfirmadasDelCursoConSuCursoCargado() {
+        Curso curso = persistirCurso("CUR-104");
+        Curso otroCurso = persistirCurso("CUR-105");
+
+        Inscripcion confirmada1 = Inscripcion.factory(
+                curso,
+                "confirmada1@undec.edu.ar",
+                "Alumna Uno",
+                new BigDecimal("15000.00")
+        );
+        Inscripcion confirmada2 = Inscripcion.factory(
+                curso,
+                "confirmada2@undec.edu.ar",
+                "Alumno Dos",
+                new BigDecimal("15000.00")
+        );
+        Inscripcion pendiente = Inscripcion.factory(
+                curso,
+                "pendiente@undec.edu.ar",
+                "Alumno Tres",
+                new BigDecimal("5000.00")
+        );
+        Inscripcion cancelada = Inscripcion.reconstituir(
+                UUID.randomUUID(),
+                curso,
+                "cancelada@undec.edu.ar",
+                "Alumno Cuatro",
+                LocalDateTime.of(2026, 3, 2, 12, 0),
+                EstadoInscripcion.CANCELADA,
+                BigDecimal.ZERO
+        );
+        Inscripcion confirmadaOtroCurso = Inscripcion.factory(
+                otroCurso,
+                "otro@undec.edu.ar",
+                "Alumno Otro Curso",
+                new BigDecimal("15000.00")
+        );
+
+        inscripcionRepositorioAdapter.guardar(confirmada1);
+        inscripcionRepositorioAdapter.guardar(confirmada2);
+        inscripcionRepositorioAdapter.guardar(pendiente);
+        inscripcionRepositorioAdapter.guardar(cancelada);
+        inscripcionRepositorioAdapter.guardar(confirmadaOtroCurso);
+        entityManager.flush();
+        entityManager.clear();
+
+        List<Inscripcion> confirmadas = inscripcionRepositorioAdapter.buscarConfirmadasPorCurso(curso.getId());
+
+        assertEquals(2, confirmadas.size());
+        assertTrue(confirmadas.stream().allMatch(i -> i.getEstado() == EstadoInscripcion.CONFIRMADA));
+        assertTrue(confirmadas.stream().allMatch(i -> i.getCurso().getId().equals(curso.getId())));
+        assertTrue(confirmadas.stream().allMatch(i -> i.getCurso().getCodigo().equals("CUR-104")));
     }
 }
